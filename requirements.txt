@@ -1,0 +1,8 @@
+# Python packages for the Trend Check data pipeline.
+# Install with:  python -m pip install -r requirements.txt
+# Versions are pinned so the weekly GitHub Action gets exactly what was tested.
+nflreadpy==0.1.5
+pandas==3.1.2
+pyarrow==26.0.1
+scipy==1.18.1
+tzdata==2026.6  # time zones (NBA tip-off times); needed on Windows

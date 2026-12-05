@@ -1,0 +1,24 @@
+# Installed packages and build output (re-created automatically)
+node_modules/
+site/dist/
+site/public/data/
+__pycache__/
+.venv/
+
+# Generated data. The GitHub Action rebuilds it every run, so it isn't stored
+# in the repo. (Run `python pipeline/run_all.py` to make it locally.)
+data/*.csv
+data/*.json
+data/*.md
+data/*.txt
+
+# NBA: everything is rebuilt each run EXCEPT the downloaded game archive,
+# which is kept in the repo so the daily refresh only fetches new days.
+data/nba/*
+!data/nba/nba_games_raw.csv
+!data/nba/checked_dates.txt
+
+# Editor / OS clutter
+.DS_Store
+Thumbs.db
+.vscode/
