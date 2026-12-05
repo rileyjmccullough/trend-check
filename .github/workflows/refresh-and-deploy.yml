@@ -1,0 +1,92 @@
+# Refreshes the NFL + NBA data and rebuilds + publishes the website on GitHub Pages.
+#
+# Runs:
+#   - twice a day, September through June (NFL season + NBA season), so the
+#     NBA "Today" page has that day's lines and the NFL page stays current
+#   - whenever you push changes to the main branch
+#   - whenever you click "Run workflow" on the Actions tab
+name: Refresh data and deploy
+
+on:
+  schedule:
+    # 15:00 and 21:00 UTC = 10-11 a.m. and 4-5 p.m. Eastern. Months Jan-Jun, Sep-Dec.
+    - cron: "0 15,21 * 1-6,9-12 *"
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# contents: write lets the job save the updated NBA game archive back to the repo.
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+# Never run two refreshes at once.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install Python packages
+        run: python -m pip install -r requirements.txt
+
+      # Downloads every NFL game + new NBA games, builds features, runs the
+      # checks and the analysis. If any verification fails, the job stops here
+      # and the live site keeps its previous (good) data.
+      - name: Run the data pipeline
+        run: python pipeline/run_all.py
+
+      # Save the NBA game archive (only new days were downloaded) so the next
+      # run starts from here. Pushes made by this job don't trigger another run.
+      - name: Save the NBA game archive
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/nba/nba_games_raw.csv data/nba/checked_dates.txt
+          if git diff --cached --quiet; then
+            echo "No new NBA games."
+          else
+            git commit -m "Update NBA game archive"
+            git push
+          fi
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "lts/*"
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+
+      - name: Build the website
+        working-directory: site
+        run: |
+          npm ci
+          npm run build
+
+      - name: Package the website for GitHub Pages
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publish to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
