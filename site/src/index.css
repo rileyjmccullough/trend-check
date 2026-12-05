@@ -1,0 +1,49 @@
+@import "tailwindcss";
+
+/* Design tokens. The site is dark-only. Use them as Tailwind classes:
+   bg-page, bg-surface, text-ink, text-muted, border-line, text-pos ... */
+@theme {
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  --color-page: #0d0d0d;       /* page background */
+  --color-surface: #1a1a19;    /* cards */
+  --color-surface-2: #242422;  /* inputs, raised bits */
+  --color-ink: #f0efec;        /* main text */
+  --color-ink-2: #c3c2b7;      /* secondary text */
+  --color-muted: #898781;      /* labels, axes */
+  --color-grid: #2c2c2a;       /* hairlines */
+  --color-line: #383835;       /* borders, baselines */
+
+  --color-accent: #3987e5;     /* brand blue; also "above 50%" in charts */
+  --color-neg: #e66767;        /* "below 50%" in charts */
+
+  /* Status colors: verdicts only, always shown with an icon + label */
+  --color-good: #0ca30c;
+  --color-warn: #fab219;
+  --color-crit: #d03b3b;
+}
+
+html {
+  color-scheme: dark;
+  background: var(--color-page);
+}
+
+body {
+  background: var(--color-page);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Hide the default triangle on <details> sections; we draw our own. */
+summary::-webkit-details-marker {
+  display: none;
+}
+summary {
+  list-style: none;
+}
