@@ -111,6 +111,40 @@ def main() -> None:
         d, te = gg[gg.season <= SPLIT], gg[gg.season > SPLIT]
         say(f"- Bet against, {label}: discovery {rec(-d.ats)}, test {rec(-te.ats)}")
 
+    say()
+    say("## 6. Creative: overtime fatigue")
+    say()
+
+    def fade(label, mm):
+        mm = mm.fillna(False).to_numpy(dtype=bool)
+        gg = t[mm & ~mm[mirror]]
+        d, te = gg[gg.season <= SPLIT], gg[gg.season > SPLIT]
+        say(f"- Bet against {label}: all {rec(-gg.ats)}; discovery {rec(-d.ats)}; test {rec(-te.ats)}")
+
+    ot = t.prev_ot.astype(bool)
+    b2b = t.b2b.astype(bool)
+    fade("teams after an OT game", ot)
+    fade("teams after OT, on a back-to-back", ot & b2b)
+    fade("teams after OT, with a day+ of rest", ot & ~b2b)
+    fade("teams after a 2-OT+ game is not available; after OT AND a loss", ot & (t.prev_win_loss == -1))
+    fade("teams after OT AND a win", ot & (t.prev_win_loss == 1))
+    fade("CONTROL: all teams on a back-to-back", b2b)
+    say("- Is an OT win just a 'close win'? Close wins in regulation for comparison:")
+    fade("teams that won by 1-5 in REGULATION", ~ot & t.prev_margin.between(1, 5))
+    fade("teams that won by 6+ in OVERTIME", ot & (t.prev_margin >= 6))
+    fade("teams that won by 1-5 in OVERTIME", ot & t.prev_margin.between(1, 5))
+    say(f"- Does the line adjust? Average spread after OT on a back-to-back {t[ot & b2b].spread.mean():+.2f} "
+        f"vs {t[~ot & b2b].spread.mean():+.2f} for other back-to-backs")
+
+    say()
+    say("## 7. Creative: referees")
+    say()
+    say("A crew chief's earlier over rate vs what his games did afterward (crew chiefs with 100+ earlier games):")
+    g1 = games[games.ref_over_rate.notna()].copy()
+    g1["bucket"] = pd.cut(g1.ref_over_rate, [0, 0.45, 0.48, 0.52, 0.55, 1], labels=["<=45%", "45-48%", "48-52%", "52-55%", "55%+"])
+    for b, gg in g1.groupby("bucket", observed=True):
+        say(f"- Earlier over rate {b}: {rec(gg.ou)} overs")
+
     (NBA_DIR / "deep_dives.md").write_text("\n".join(out), encoding="utf-8")
 
 

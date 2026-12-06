@@ -25,6 +25,9 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from creative import ref_prior_rates, win_pct_before  # noqa: E402
+
 ROOT = Path(__file__).resolve().parents[2]
 NBA_DIR = ROOT / "data" / "nba"
 # Seasons are labeled by the year they END (2019 = the 2018-19 season).
@@ -67,6 +70,24 @@ def load_games() -> pd.DataFrame:
     if stale.any():
         print(f"Dropped {int(stale.sum())} old games with no final score (postponed or canceled).")
     g = g[~stale]
+
+    # Creative details (referees, national TV, overtime) from fetch_details.py.
+    details = NBA_DIR / "nba_game_details.csv"
+    if details.exists():
+        d = pd.read_csv(details, dtype={"event_id": str, "officials": str, "crew_chief": str, "networks": str})
+        g = g.merge(d, on="event_id", how="left")
+    else:
+        print("Note: no nba_game_details.csv yet - referee/TV/overtime features will be blank.")
+        g["crew_chief"], g["national_tv"], g["overtime"] = np.nan, np.nan, np.nan
+    # Crew chief's tendencies in EARLIER seasons only (no peeking at the season tested).
+    g["ou_game"] = np.sign(g["home_score"] + g["away_score"] - g["total_line"])
+    g["home_ats_game"] = np.sign(g["home_score"] - g["away_score"] + g["home_line"])
+    g = g.reset_index(drop=True)
+    over = ref_prior_rates(g, "crew_chief", "ou_game", min_games=100)
+    home = ref_prior_rates(g, "crew_chief", "home_ats_game", min_games=100)
+    g["ref_over_rate"] = over["ref_prior_rate"]
+    g["ref_home_rate"] = home["ref_prior_rate"]
+
     # Kickoff ("tip") time in US Eastern, from ESPN's UTC timestamp.
     start = pd.to_datetime(g["start_utc"], utc=True).dt.tz_convert("America/New_York")
     g["tip_et"] = start.dt.strftime("%H:%M")
@@ -86,6 +107,12 @@ def team_side(g: pd.DataFrame, me: str) -> pd.DataFrame:
         "points_for": g[f"{me}_score"], "points_against": g[f"{op}_score"],
         "spread": spread, "total_line": g["total_line"], "n_books": g["n_books"],
         "played": g["played"],
+        # creative, game level
+        "national_tv": g["national_tv"] == 1, "overtime": g["overtime"],
+        "ref_over_rate": g["ref_over_rate"],
+        # Crew chief's home-cover rate, seen from THIS team: home teams get it as
+        # is; road teams get the flip (a home-leaning ref is bad for the road team).
+        "ref_side_rate": g["ref_home_rate"] if me == "home" else 1 - g["ref_home_rate"],
     })
 
 
@@ -171,6 +198,18 @@ def build(g: pd.DataFrame) -> pd.DataFrame:
     t = t.merge(opp_rows, on=["game_id", "opp"], how="left")
     t["rest_adv"] = t["rest"] - t["opp_rest"]
 
+    # --- creative, team level ----------------------------------------------------
+    t = t.sort_values(["team", "season", "date", "game_id"]).reset_index(drop=True)
+    by = t.groupby(["team", "season"], sort=False)
+    t["prev_ot"] = by["overtime"].shift(1) == 1
+    t["win_pct"] = win_pct_before(t, ["team", "season"])
+    # Regular-season games left (known only for finished seasons; the current
+    # season's full schedule isn't in the data).
+    reg = t["game_type"] == "REG"
+    last_season = t["season"].max()
+    reg_total = t[reg].groupby(["team", "season"])["game_num"].transform("max")
+    t["reg_games_left"] = np.where(reg & (t["season"] < last_season), reg_total - t["game_num"], np.nan)
+
     t["period"] = np.where(t["season"] <= DISCOVERY_LAST_SEASON, "discovery", "test")
     return t.sort_values(["date", "game_id", "site"]).reset_index(drop=True)
 
@@ -185,6 +224,9 @@ JSON_COLS = {
     "alt": "at_altitude", "rtg": "road_trip_game", "hat": "home_after_trip", "gn": "game_num",
     "pm": "prev_margin", "pwl": "prev_win_loss", "pats": "prev_ats", "stk": "ats_streak",
     "sus": "su_streak", "met": "met_before", "pmm": "prev_meeting_margin", "sg": "series_game",
+    # creative features
+    "ntv": "national_tv", "pot": "prev_ot", "wp": "win_pct", "gl": "reg_games_left",
+    "rof": "ref_over_rate", "rsr": "ref_side_rate",
 }
 
 
@@ -196,7 +238,8 @@ def to_json_value(v):
     if isinstance(v, np.integer):
         return int(v)
     if isinstance(v, (float, np.floating)):
-        return int(v) if float(v).is_integer() else round(float(v), 1)
+        # 3 decimals: enough for spreads (x.5) AND for rates like a 0.385 win %
+        return int(v) if float(v).is_integer() else round(float(v), 3)
     return v
 
 

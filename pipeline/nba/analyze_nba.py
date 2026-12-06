@@ -79,6 +79,48 @@ THEORIES = [
          rule=lambda t: t.ats_streak >= 4),
 ]
 
+# "Get creative" theories: referees, national TV, overtime, tanking, resting stars.
+# Referee tendencies use EARLIER seasons only (crew chiefs with 100+ graded games).
+CREATIVE = [
+    dict(id="ref_overs", name="Over-leaning crew chiefs", market="ou", side="over",
+         bet="Bet the over when the crew chief's games went over 55%+ in earlier seasons",
+         rule=lambda t: t.ref_over_rate >= 0.55),
+    dict(id="ref_unders", name="Under-leaning crew chiefs", market="ou", side="under",
+         bet="Bet the under when the crew chief's games went over 45% or less in earlier seasons",
+         rule=lambda t: t.ref_over_rate <= 0.45),
+    dict(id="ref_side", name="Crew chief favors your side", market="ats", side="on",
+         bet="Bet the team whose side (home/road) covered 55%+ with this crew chief in earlier seasons",
+         rule=lambda t: t.ref_side_rate >= 0.55),
+    dict(id="tv_favs", name="Fade national-TV favorites", market="ats", side="against",
+         bet="Bet against favorites in national TV games (the 'public' teams)",
+         rule=lambda t: t.national_tv & (t.spread < 0)),
+    dict(id="tv_home_dogs", name="National-TV home underdogs", market="ats", side="on",
+         bet="Bet on home underdogs in national TV games",
+         rule=lambda t: t.national_tv & (t.site == "H") & (t.spread > 0)),
+    dict(id="after_ot", name="After an overtime game", market="ats", side="against",
+         bet="Bet against teams whose last game went to overtime",
+         rule=lambda t: t.prev_ot),
+    # found_by_search: this idea came from slicing the data AFTER looking at results,
+    # so its verdict is capped at "maybe" - the standard rules assume a theory
+    # was stated before seeing the data.
+    dict(id="fade_ot_winners", name="Fade overtime winners", market="ats", side="against",
+         bet="Bet against teams that won their last game in overtime",
+         rule=lambda t: t.prev_ot & (t.prev_win_loss == 1), found_by_search=True),
+    dict(id="ot_b2b", name="Overtime, then a back-to-back", market="ats", side="against",
+         bet="Bet against teams on a back-to-back right after an overtime game",
+         rule=lambda t: t.prev_ot & t.b2b),
+    dict(id="tanking", name="Tanking teams", market="ats", side="against",
+         bet="Bet against teams under .350 in their 60th+ game of the season",
+         rule=lambda t: (t.win_pct < 0.35) & (t.game_num >= 60) & (t.game_type == "REG")),
+    dict(id="resting_stars", name="Good teams in the final 2 games", market="ats", side="against",
+         bet="Bet against .600+ teams in their last 2 regular-season games (stars often rest)",
+         rule=lambda t: (t.reg_games_left <= 1) & (t.win_pct >= 0.6)),
+]
+for theory in THEORIES:
+    theory.setdefault("group", "popular")
+for theory in CREATIVE:
+    theory["group"] = "creative"
+
 # Plain-English caveats from the deep dives (pipeline/nba/deep_dives_nba.py).
 CAVEATS: dict[str, str] = {
     "home_after_trip": (
@@ -97,6 +139,32 @@ CAVEATS: dict[str, str] = {
     "revenge": (
         "The p-value is close to 0.05 only because there are almost 12,000 games. 50.9% still loses "
         "money at -110. Even a 'statistically significant' result isn't the same as a profitable one."
+    ),
+    "fade_ot_winners": (
+        "The most interesting NBA lead: 55% in both eras (about 1,000 games), while teams that LOST "
+        "in overtime show nothing (49%) and the betting line barely adjusts. Close wins in regulation "
+        "are only 52%, so overtime seems to add something (extra minutes, plus a win that flatters the "
+        "team). But it was found by slicing the data after looking, so treat it as a lead to watch, not "
+        "a proven edge."
+    ),
+    "after_ot": (
+        "Steady at 52.5% in both eras, but that's right at break-even. Almost all of it comes from teams "
+        "that WON in overtime (see 'Fade overtime winners')."
+    ),
+    "ot_b2b": (
+        "54.8% and above break-even in both eras, but only 336 games. Fatigue on a back-to-back alone is "
+        "fully priced in (50.0%); overtime the night before seems to add a little more."
+    ),
+    "ref_overs": (
+        "Crew chiefs don't predict totals. Grouped by their earlier over rate (45% or less up to 55%+), "
+        "their next games went over 49-52% with no pattern. This one went 48.5% then 54.9%: luck."
+    ),
+    "tv_favs": (
+        "The 'public team' theory doesn't hold: national-TV favorites covered 49.7% over almost 5,000 "
+        "games. Lines on big games are just as sharp."
+    ),
+    "tanking": (
+        "52.5% (51.6% then 53.5%) sits at break-even. Bookmakers know who's tanking."
     ),
     "playoff_unders": (
         "A popular one, but playoff totals are set as sharply as regular-season ones: 50.4% in "
@@ -175,6 +243,18 @@ FAMILIES = {
         "matinee (before 5 pm ET)": lambda t: t.tip_et < "17:00",
         "late tip (10 pm ET+)": lambda t: t.tip_et >= "22:00",
     },
+    # ---- creative filters --------------------------------------------------
+    "referee": {
+        "over-leaning crew chief": lambda t: t.ref_over_rate >= 0.55,
+        "under-leaning crew chief": lambda t: t.ref_over_rate <= 0.45,
+        "crew chief favors this side": lambda t: t.ref_side_rate >= 0.55,
+    },
+    "tv": {"national TV": lambda t: t.national_tv, "local TV only": lambda t: ~t.national_tv},
+    "overtime": {"after overtime game": lambda t: t.prev_ot},
+    "record": {
+        "winning record": lambda t: (t.win_pct > 0.5) & (t.game_num > 10),
+        "losing record": lambda t: (t.win_pct < 0.5) & (t.game_num > 10),
+    },
 }
 
 
@@ -186,9 +266,11 @@ def main() -> None:
 
     # ---- popular theories -------------------------------------------------
     results = []
-    for theory in THEORIES:
+    for theory in THEORIES + CREATIVE:
         r = evaluate(t, theory, SPLIT)
-        results.append({k: theory[k] for k in ("id", "name", "market", "side", "bet")}
+        if theory.get("found_by_search") and r["verdict"] == "real edge":
+            r["verdict"] = "maybe"  # found by looking at the data: can't be "proven" by the same data
+        results.append({k: theory[k] for k in ("id", "name", "market", "side", "bet", "group")}
                        | r | {"caveat": CAVEATS.get(theory["id"])})
     tier = {"real edge": 0, "maybe": 1, "noise": 2}
     results.sort(key=lambda r: (tier[r["verdict"]], -r["overall"]["roi"]))
@@ -196,12 +278,12 @@ def main() -> None:
     md = [
         "# NBA popular betting theories - results", "",
         f"Discovery = {disc_label}, Test = {test_label}. Break-even at -110 is {BREAK_EVEN_110:.1%}.", "",
-        "| # | Theory | Record | Win % | ROI | p-value | Discovery | Test | Verdict |",
-        "|---|---|---|---|---|---|---|---|---|",
+        "| # | Theory | Group | Record | Win % | ROI | p-value | Discovery | Test | Verdict |",
+        "|---|---|---|---|---|---|---|---|---|---|",
     ]
     for i, r in enumerate(results, 1):
         o, d, te = r["overall"], r["discovery"], r["test"]
-        md.append(f"| {i} | {r['name']} | {fmt_rec(o)} | {o['win_pct']:.1%} | {o['roi']:+.1%} | {o['p_value']:.3f} | "
+        md.append(f"| {i} | {r['name']} | {r['group']} | {fmt_rec(o)} | {o['win_pct']:.1%} | {o['roi']:+.1%} | {o['p_value']:.3f} | "
                   f"{fmt_rec(d)} ({d['win_pct']:.1%}) | {fmt_rec(te)} ({te['win_pct']:.1%}) | **{r['verdict'].upper()}** |")
     md += ["", "Bet definitions:", ""] + [f"- **{r['name']}**: {r['bet']}" for r in results]
     report = "\n".join(md)
