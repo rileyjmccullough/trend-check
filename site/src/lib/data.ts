@@ -60,6 +60,7 @@ export interface Row extends BaseRow {
   clim: "dome" | "warm" | "cold";
   alt: number; // 1 = road game at Denver
   otz: string | null; // opponent's home time zone
+  wfc: number; // 1 = temp/wind are a FORECAST (upcoming game), not measured
 }
 
 /** NBA row. NBA `r` (rest) counts days off: 0 = back-to-back. */
