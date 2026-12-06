@@ -46,6 +46,20 @@ export interface Row extends BaseRow {
   tmp: number | null; // temperature F
   wnd: number | null; // wind mph
   ks: string | null; // kickoff slot: early / late / night
+  // creative features
+  rof: number | null; // referee's over rate in earlier seasons (null = under 50 games)
+  surf: string | null; // "grass" or "turf"
+  qbc: number; // 1 = starting QB differs from last game
+  oqbc: number | null; // same, opponent
+  nc: number; // 1 = first-year head coach
+  pot: number; // 1 = last game went to overtime
+  wp: number | null; // win % entering the game
+  gb: number; // games played before this one (this season)
+  nd: number; // 1 = next game is a division game
+  np: number; // 1 = next game is a night game
+  clim: "dome" | "warm" | "cold";
+  alt: number; // 1 = road game at Denver
+  otz: string | null; // opponent's home time zone
 }
 
 /** NBA row. NBA `r` (rest) counts days off: 0 = back-to-back. */
@@ -60,6 +74,13 @@ export interface NbaRow extends BaseRow {
   gn: number; // team's Nth game of the season
   sus: number | null; // win/loss streak entering the game
   sg: number | null; // playoff series game number
+  // creative features
+  ntv: number; // 1 = national TV game
+  pot: number; // 1 = last game went to overtime
+  wp: number | null; // win % entering the game
+  gl: number | null; // regular-season games left after this one (finished seasons only)
+  rof: number | null; // crew chief's over rate in earlier seasons (null = under 100 games)
+  rsr: number | null; // crew chief's cover rate for this side (home/road) in earlier seasons
 }
 
 export interface Meta {
@@ -103,6 +124,7 @@ export interface Theory {
   break_even: number;
   by_season: { season: number; w: number; l: number; p: number }[];
   caveat: string | null;
+  group?: "popular" | "creative";
 }
 
 export interface ScannerTrend {

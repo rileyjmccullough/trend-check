@@ -39,6 +39,18 @@ export interface Filters {
   rematch: "any" | "rematch" | "lost" | "won";
   tz: "any" | "ET" | "CT" | "MT" | "PT"; // team's home time zone
   travel: "any" | "b2" | "b3" | "a2"; // body clock vs game time
+  // creative
+  ref: "any" | "over" | "under"; // referee's earlier-season over rate >= 55% / <= 45%
+  qb: Tri; // new starting QB
+  oppQb: Tri; // opponent has a new starting QB
+  newCoach: Tri; // first-year head coach
+  prevOt: Tri; // last game went to overtime
+  record: "any" | "winning" | "losing" | "bad"; // bad = under .400
+  nextGame: "any" | "div" | "prime"; // look-ahead: next game is division / night
+  climate: "any" | "dome" | "warm" | "soft" | "cold"; // soft = dome or warm
+  alt: Tri; // road game at Denver
+  surface: "any" | "grass" | "turf";
+  oppTz: "any" | "ET" | "CT" | "MT" | "PT";
 }
 
 export const DEFAULTS: Filters = {
@@ -48,6 +60,8 @@ export const DEFAULTS: Filters = {
   kick: "any", wd: "any", roof: "any", wind: null, tempMin: null, tempMax: null,
   gt: "all", from: null, to: null, wkMin: null, wkMax: null, tlMin: null, tlMax: null,
   rematch: "any", tz: "any", travel: "any",
+  ref: "any", qb: "any", oppQb: "any", newCoach: "any", prevOt: "any", record: "any",
+  nextGame: "any", climate: "any", alt: "any", surface: "any", oppTz: "any",
 };
 
 const NUMBER_KEYS = new Set<keyof Filters>([
@@ -146,6 +160,26 @@ export function matchRow(r: Row, f: Filters): boolean {
   if (f.travel === "b2" && !(r.tzs !== null && r.tzs >= 2)) return false;
   if (f.travel === "b3" && !(r.tzs !== null && r.tzs >= 3)) return false;
   if (f.travel === "a2" && !(r.tzs !== null && r.tzs <= -2)) return false;
+
+  // creative
+  if (f.ref === "over" && !(r.rof !== null && r.rof >= 0.55)) return false;
+  if (f.ref === "under" && !(r.rof !== null && r.rof <= 0.45)) return false;
+  if (!triOk(f.qb, r.qbc === 1)) return false;
+  if (!triOk(f.oppQb, r.oqbc === 1)) return false;
+  if (!triOk(f.newCoach, r.nc === 1)) return false;
+  if (!triOk(f.prevOt, r.pot === 1)) return false;
+  if (f.record !== "any") {
+    if (r.wp === null) return false;
+    if (f.record === "winning" && !(r.wp > 0.5 && r.gb >= 4)) return false;
+    if (f.record === "losing" && !(r.wp < 0.5 && r.gb >= 4)) return false;
+    if (f.record === "bad" && !(r.wp < 0.4)) return false;
+  }
+  if (f.nextGame === "div" && r.nd !== 1) return false;
+  if (f.nextGame === "prime" && r.np !== 1) return false;
+  if (f.climate === "soft" ? r.clim === "cold" : f.climate !== "any" && r.clim !== f.climate) return false;
+  if (!triOk(f.alt, r.alt === 1)) return false;
+  if (f.surface !== "any" && r.surf !== f.surface) return false;
+  if (f.oppTz !== "any" && r.otz !== f.oppTz) return false;
   return true;
 }
 
@@ -246,6 +280,19 @@ export function describe(f: Filters, firstSeason: number, lastSeason: number): {
   if (f.tz !== "any") d.push(`${({ ET: "Eastern", CT: "Central", MT: "Mountain", PT: "West Coast" } as const)[f.tz]} teams`);
   const trav = { b2: "body clock 2+ hrs behind", b3: "body clock 3 hrs behind", a2: "body clock 2+ hrs ahead" };
   if (f.travel !== "any") d.push(trav[f.travel]);
+  if (f.oppTz !== "any") d.push(`vs ${({ ET: "Eastern", CT: "Central", MT: "Mountain", PT: "West Coast" } as const)[f.oppTz]} teams`);
+  if (f.ref !== "any") d.push(f.ref === "over" ? "over-leaning referee" : "under-leaning referee");
+  if (f.qb !== "any") d.push(f.qb === "yes" ? "new starting QB" : "same QB as last game");
+  if (f.oppQb !== "any") d.push(f.oppQb === "yes" ? "opponent has a new QB" : "opponent's usual QB");
+  if (f.newCoach !== "any") d.push(f.newCoach === "yes" ? "first-year coach" : "returning coach");
+  if (f.prevOt !== "any") d.push(f.prevOt === "yes" ? "after an overtime game" : "no overtime last game");
+  const rec = { winning: "winning record", losing: "losing record", bad: "under .400" };
+  if (f.record !== "any") d.push(rec[f.record]);
+  if (f.nextGame !== "any") d.push(f.nextGame === "div" ? "next game: division" : "next game: night");
+  const clim = { dome: "dome team", warm: "warm-weather team", soft: "dome or warm-weather team", cold: "cold-weather team" };
+  if (f.climate !== "any") d.push(clim[f.climate]);
+  if (f.alt !== "any") d.push(f.alt === "yes" ? "at Denver" : "not at Denver");
+  if (f.surface !== "any") d.push(`${f.surface} field`);
   d.push(`${f.from ?? firstSeason}–${f.to ?? lastSeason}`);
   d.push(f.mode === "ats" ? "against the spread" : "over/under");
   return { title, details: d };
@@ -268,6 +315,18 @@ export const THEORY_FILTERS: Record<string, Partial<Filters>> = {
   revenge: { rematch: "lost" },
   fade_hot: { streak: "c3", side: "against" },
   wind_unders: { mode: "ou", side: "under", roof: "outdoors", wind: 15 },
+  // creative
+  ref_overs: { mode: "ou", side: "over", ref: "over" },
+  ref_unders: { mode: "ou", side: "under", ref: "under" },
+  soft_in_cold: { climate: "soft", site: "A", roof: "outdoors", tempMax: 35, side: "against" },
+  cold_in_heat: { climate: "cold", site: "A", tempMin: 85, side: "against" },
+  qb_change: { qb: "yes", side: "against" },
+  new_coach_early: { newCoach: "yes", wkMax: 4, gt: "reg", side: "against" },
+  after_ot: { prevOt: "yes", side: "against" },
+  bad_teams_late: { record: "bad", wkMin: 13, gt: "reg" },
+  lookahead: { role: "fav", spMin: 3, nextGame: "div", div: "no", gt: "reg", side: "against" },
+  west_at_night: { tz: "PT", oppTz: "ET", prime: "yes" },
+  denver_altitude: { alt: "yes", side: "against" },
 };
 
 /** Each Trend Scanner filter label, translated into builder filters. */
@@ -297,6 +356,14 @@ const SCANNER_ATOMS: Record<string, Partial<Filters>> = {
   "weeks 1-4": { wkMax: 4, gt: "reg" }, "weeks 5-12": { wkMin: 5, wkMax: 12, gt: "reg" },
   "weeks 13+": { wkMin: 13, gt: "reg" },
   "total 40 or less": { tlMax: 40 }, "total 40.5-46.5": { tlMin: 40.5, tlMax: 46.5 }, "total 47+": { tlMin: 47 },
+  // creative
+  "over-leaning referee": { ref: "over" }, "under-leaning referee": { ref: "under" },
+  "new starting QB": { qb: "yes" }, "opponent has new QB": { oppQb: "yes" },
+  "first-year coach": { newCoach: "yes" }, "after overtime game": { prevOt: "yes" },
+  "winning record": { record: "winning" }, "losing record": { record: "losing" },
+  "next game is division": { nextGame: "div" }, "next game is at night": { nextGame: "prime" },
+  "dome team": { climate: "dome" }, "warm-weather team": { climate: "warm" }, "cold-weather team": { climate: "cold" },
+  "grass field": { surface: "grass" }, "turf field": { surface: "turf" },
 };
 
 export function scannerFilters(labels: string[], market: "ats" | "ou", side: string): Filters {

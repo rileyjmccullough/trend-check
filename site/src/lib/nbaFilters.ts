@@ -37,6 +37,13 @@ export interface NbaFilters extends BetFilters {
   tlMin: number | null;
   tlMax: number | null;
   rematch: "any" | "rematch" | "lost" | "won";
+  // creative
+  ref: "any" | "over" | "under"; // crew chief's earlier-season over rate >= 55% / <= 45%
+  refSide: Tri; // crew chief's earlier-season cover rate for this side >= 55%
+  ntv: Tri; // national TV game
+  prevOt: Tri; // last game went to overtime
+  record: "any" | "winning" | "losing" | "good" | "bad"; // good = .600+, bad = under .350
+  gamesLeftMax: number | null; // regular-season games left after this one (<= n)
 }
 
 export const NBA_DEFAULTS: NbaFilters = {
@@ -47,6 +54,7 @@ export const NBA_DEFAULTS: NbaFilters = {
   div: "any", conf: "any", alt: "any", roadTripMin: null, hat: "any", tz: "any", travel: "any",
   gt: "all", seriesMin: null, gnMin: null, gnMax: null, wd: "any", tip: "any",
   tlMin: null, tlMax: null, rematch: "any",
+  ref: "any", refSide: "any", ntv: "any", prevOt: "any", record: "any", gamesLeftMax: null,
 };
 
 /** First-visit trend: road teams on the second night of a back-to-back. */
@@ -54,7 +62,7 @@ export const NBA_STARTER: NbaFilters = { ...NBA_DEFAULTS, site: "A", b2b: "yes",
 
 export const NBA_NUMBER_KEYS = new Set<string>([
   "from", "to", "spMin", "spMax", "pmMin", "pmMax", "restMin", "roadTripMin",
-  "seriesMin", "gnMin", "gnMax", "tlMin", "tlMax",
+  "seriesMin", "gnMin", "gnMax", "tlMin", "tlMax", "gamesLeftMax",
 ]);
 
 /** NBA seasons are labeled by the year they end: 2019 -> "2018-19". */
@@ -122,6 +130,21 @@ export function matchNbaRow(r: NbaRow, f: NbaFilters): boolean {
   if (f.rematch === "rematch" && r.met < 1) return false;
   if (f.rematch === "lost" && !(r.pmm !== null && r.pmm < 0)) return false;
   if (f.rematch === "won" && !(r.pmm !== null && r.pmm > 0)) return false;
+
+  // creative
+  if (f.ref === "over" && !(r.rof !== null && r.rof >= 0.55)) return false;
+  if (f.ref === "under" && !(r.rof !== null && r.rof <= 0.45)) return false;
+  if (!triOk(f.refSide, r.rsr !== null && r.rsr >= 0.55)) return false;
+  if (!triOk(f.ntv, r.ntv === 1)) return false;
+  if (!triOk(f.prevOt, r.pot === 1)) return false;
+  if (f.record !== "any") {
+    if (r.wp === null) return false;
+    if (f.record === "winning" && !(r.wp > 0.5 && r.gn > 10)) return false;
+    if (f.record === "losing" && !(r.wp < 0.5 && r.gn > 10)) return false;
+    if (f.record === "good" && !(r.wp >= 0.6)) return false;
+    if (f.record === "bad" && !(r.wp < 0.35)) return false;
+  }
+  if (!atMost(r.gl, f.gamesLeftMax)) return false;
   return true;
 }
 
@@ -174,6 +197,13 @@ export function describeNba(f: NbaFilters, first: number, last: number): { title
   if (f.tlMin !== null || f.tlMax !== null) d.push(`total ${range(f.tlMin, f.tlMax)}`);
   const rem = { rematch: "rematch this season", lost: "lost the earlier meeting", won: "won the earlier meeting" };
   if (f.rematch !== "any") d.push(rem[f.rematch]);
+  if (f.ref !== "any") d.push(f.ref === "over" ? "over-leaning crew chief" : "under-leaning crew chief");
+  if (f.refSide !== "any") d.push(f.refSide === "yes" ? "crew chief favors this side" : "crew chief doesn't favor this side");
+  if (f.ntv !== "any") d.push(f.ntv === "yes" ? "national TV" : "not on national TV");
+  if (f.prevOt !== "any") d.push(f.prevOt === "yes" ? "after an overtime game" : "no overtime last game");
+  const rec = { winning: "winning record", losing: "losing record", good: ".600+ team", bad: "under .350" };
+  if (f.record !== "any") d.push(rec[f.record]);
+  if (f.gamesLeftMax !== null) d.push(`${f.gamesLeftMax} or fewer regular-season games left`);
   d.push(`${nbaSeason(f.from ?? first)} to ${nbaSeason(f.to ?? last)}`);
   d.push(f.mode === "ats" ? "against the spread" : "over/under");
   return { title, details: d };
@@ -195,6 +225,17 @@ export const NBA_THEORY_FILTERS: Record<string, Partial<NbaFilters>> = {
   long_road_trip: { roadTripMin: 5, side: "against" },
   revenge: { rematch: "lost" },
   fade_hot: { streak: "c4", side: "against" },
+  // creative
+  ref_overs: { mode: "ou", side: "over", ref: "over" },
+  ref_unders: { mode: "ou", side: "under", ref: "under" },
+  ref_side: { refSide: "yes" },
+  tv_favs: { ntv: "yes", role: "fav", side: "against" },
+  tv_home_dogs: { ntv: "yes", site: "H", role: "dog" },
+  after_ot: { prevOt: "yes", side: "against" },
+  fade_ot_winners: { prevOt: "yes", last: "W", side: "against" },
+  ot_b2b: { prevOt: "yes", b2b: "yes", side: "against" },
+  tanking: { record: "bad", gnMin: 60, gt: "reg", side: "against" },
+  resting_stars: { gamesLeftMax: 1, record: "good", side: "against" },
 };
 
 /** Each NBA Trend Scanner filter label, as builder filters. */
@@ -219,6 +260,12 @@ const NBA_SCANNER_ATOMS: Record<string, Partial<NbaFilters>> = {
   "games 1-20": { gnMax: 20, gt: "reg" }, "games 21-60": { gnMin: 21, gnMax: 60, gt: "reg" },
   "games 61+": { gnMin: 61, gt: "reg" }, playoffs: { gt: "post" },
   "matinee (before 5 pm ET)": { tip: "matinee" }, "late tip (10 pm ET+)": { tip: "late" },
+  // creative
+  "over-leaning crew chief": { ref: "over" }, "under-leaning crew chief": { ref: "under" },
+  "crew chief favors this side": { refSide: "yes" },
+  "national TV": { ntv: "yes" }, "local TV only": { ntv: "no" },
+  "after overtime game": { prevOt: "yes" },
+  "winning record": { record: "winning" }, "losing record": { record: "losing" },
 };
 
 export function nbaScannerFilters(labels: string[], market: "ats" | "ou", side: string): NbaFilters {
