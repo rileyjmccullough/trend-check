@@ -27,6 +27,7 @@ import numpy as np
 import pandas as pd
 
 from creative import ref_prior_rates, surface_kind, win_pct_before
+from forecast import nfl_forecasts
 
 # ---------------------------------------------------------------------------
 # Settings
@@ -106,6 +107,19 @@ def clean_games(raw: pd.DataFrame) -> pd.DataFrame:
     g["played"] = g["result"].notna()
     g["is_playoff"] = g["game_type"] != "REG"
     g["neutral"] = g["location"] == "Neutral"
+
+    # Weather FORECASTS for upcoming outdoor games (nflverse only has weather
+    # after a game is played). Marked with weather_fc so the site can say so.
+    g["weather_fc"] = False
+    fc = nfl_forecasts(g)
+    if len(fc):
+        g = g.merge(fc.rename(columns={"temp": "fc_temp", "wind": "fc_wind"}), on="game_id", how="left")
+        use = ~g["played"] & g["fc_temp"].notna()
+        g.loc[use, "temp"] = g.loc[use, "fc_temp"]
+        g.loc[use, "wind"] = g.loc[use, "fc_wind"]
+        g.loc[use, "weather_fc"] = True
+        g = g.drop(columns=["fc_temp", "fc_wind"])
+        print(f"Added weather forecasts for {int(use.sum())} upcoming outdoor games.")
     return g.sort_values(["season", "gameday", "game_id"]).reset_index(drop=True)
 
 
@@ -156,6 +170,7 @@ def team_side(g: pd.DataFrame, me: str) -> pd.DataFrame:
         "coach": g[f"{me}_coach"],
         "ref_over_rate": g["ref_over_rate"],
         "ref_prior_n": g["ref_prior_n"],
+        "weather_fc": g["weather_fc"],
     })
 
 
@@ -328,6 +343,7 @@ JSON_COLS = {
     "rof": "ref_over_rate", "surf": "surface", "qbc": "qb_change", "oqbc": "opp_qb_change",
     "nc": "new_coach", "pot": "prev_ot", "wp": "win_pct", "gb": "games_before",
     "nd": "next_div", "np": "next_prime", "clim": "climate", "alt": "at_altitude", "otz": "opp_tz",
+    "wfc": "weather_fc",
 }
 
 
