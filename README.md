@@ -165,3 +165,9 @@ From then on:
   first official listed). "Games left in the season" is only known for finished seasons.
 
 **Both:** "This Week" / "Today" use lines from the last refresh, not live odds.
+
+**Pre-game data for upcoming games:** NFL weather systems use a free Open-Meteo
+forecast (temperature and wind at kickoff) for outdoor stadiums, labeled as a forecast
+on the site. NBA referee crews and national TV come from ESPN on game day (crews are
+usually posted that morning). NFL referee crews aren't published anywhere free before
+kickoff, so NFL referee systems can't match upcoming games.
