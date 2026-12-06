@@ -11,18 +11,25 @@ and every NBA game since 2012-13 from ESPN's public API.
 ## What we found
 
 **NFL** (1999–2015 discovery, 2016–now test)
-- **Nearly every trend is noise.** The Trend Scanner tested 11,644 filter combinations.
-  550 looked "significant" in 1999–2015, about what pure luck would produce (≈582),
-  and **none** survived a false-discovery correction.
+- **Nearly every trend is noise.** The Trend Scanner tested 29,096 filter combinations
+  (including referees, QBs, coaches, climate and field surface). 1,479 looked
+  "significant" in 1999–2015, about what pure luck would produce (≈1,455), and
+  **none** survived a false-discovery correction.
 - Trends that "looked amazing" (55%+) did **no better than random ones afterward**
   (23% stayed profitable vs. 23% of all trends), once wind is excluded.
 - Of 14 popular theories, only **unders in 15+ mph wind** passed the real-edge test
   (57%). The big caveat: wind is measured *during* the game, and bettors only have a
   forecast. Wong teasers and revenge games rated "maybe". The other 11 are noise.
+- **Creative ideas (11 more):** referees don't predict totals (over-leaning refs went
+  50.7%), and new QBs, first-year coaches, look-ahead spots and Denver's altitude are
+  all noise. Two small-sample "maybes": **dome & warm-weather teams on the road in
+  the cold** (56%, above break-even in both eras, partly a general home-in-the-cold
+  effect) and **West Coast teams at night** (56%, fading).
 
 **NBA** (2012-13 to 2018-19 discovery, 2019-20 to now test)
-- **Even more clearly noise.** The scanner tested 11,537 combinations. 492 looked
-  "significant", *fewer* than the ≈577 luck alone would produce, and **none** survived.
+- **Even more clearly noise.** The scanner tested 18,540 combinations (including crew
+  chiefs, national TV and overtime). 749 looked "significant", *fewer* than the ≈927
+  luck alone would produce, and **none** survived.
 - **13 of 14 popular theories are noise.** Fading road teams on a back-to-back hits
   49.8%: tired teams do lose more (44.6%), but the line already gives them about
   2.3 extra points. The lone "maybe" (fading a team's first home game after a 4+ game
@@ -30,6 +37,13 @@ and every NBA game since 2012-13 from ESPN's public API.
 - The one pattern that kept showing up: **betting against a team that won its last
   game by 1–5** went 52.5% before and 52.6% after. That's consistent, but barely above
   the 52.4% break-even, and it was found by searching, so it's a "maybe" at best.
+- **Creative ideas (10 more):** crew chiefs don't predict totals or sides, and fading
+  national-TV favorites is a coin flip (49.7% cover). The most interesting lead in the
+  whole project: **fading teams that won their last game in overtime** went 55.3% then
+  54.9% (~1,000 games), while overtime *losers* show nothing. It was found while
+  digging, so it's capped at "maybe" and worth watching on new games.
+- **Rule used throughout:** referee tendencies use only *earlier* seasons, and any idea
+  found by slicing the data after looking can never be rated higher than "maybe".
 
 **No free player-prop data exists.** Historical prop lines are only sold by paid
 services, and only back to about 2023, so props aren't included.
@@ -46,7 +60,9 @@ pipeline/            Python: download data, build features, run the analysis
   test_theories.py     NFL: the 14 popular theories
   trend_scanner.py     tests every combo of up to 3 filters, honestly (both sports)
   deep_dives.py        NFL: digs into results that look too good
+  creative.py          shared helpers: referee tendencies (earlier seasons only), win %
   nba/fetch_espn.py    NBA: downloads games + lines from ESPN (only new days)
+  nba/fetch_details.py NBA: referees, national TV, overtime per game (only new games)
   nba/build_nba.py     NBA: features (back-to-backs, road trips, altitude...)
   nba/verify_nba.py    NBA: line checks + cross-check vs an independent archive
   nba/analyze_nba.py   NBA: 14 popular theories + the scanner
@@ -145,5 +161,7 @@ From then on:
   fires) are dropped; their rescheduled games are kept.
 - NBA totals rose ~35 points since 2013, so a fixed "total" filter mostly picks out
   certain seasons.
+- Referees, national TV and overtime come from ESPN's game summaries (crew chief = the
+  first official listed). "Games left in the season" is only known for finished seasons.
 
 **Both:** "This Week" / "Today" use lines from the last refresh, not live odds.

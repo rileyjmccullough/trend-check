@@ -17,6 +17,7 @@ data/*.txt
 data/nba/*
 !data/nba/nba_games_raw.csv
 !data/nba/checked_dates.txt
+!data/nba/nba_game_details.csv
 
 # Editor / OS clutter
 .DS_Store
