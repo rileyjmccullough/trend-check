@@ -50,7 +50,11 @@ jobs:
 
       # Save the NBA game archive (only new days were downloaded) so the next
       # run starts from here. Pushes made by this job don't trigger another run.
+      # If someone pushed while this ran, rebase on their change first. And if
+      # saving still fails, keep going: publishing the site matters more, and
+      # the next run will simply re-download the missing days.
       - name: Save the NBA game archive
+        continue-on-error: true
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -59,6 +63,7 @@ jobs:
             echo "No new NBA games."
           else
             git commit -m "Update NBA game archive"
+            git pull --rebase origin main
             git push
           fi
 
