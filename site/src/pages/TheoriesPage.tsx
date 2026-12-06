@@ -130,7 +130,10 @@ export function TheoriesPage({ config, meta, theories, focus }: {
         <>
           <h2 className="mt-6 text-xl font-bold">Creative theories</h2>
           <p className="-mt-2 max-w-2xl text-sm text-ink-2">
-            {creative.length} less obvious ideas: referees, weather, quarterbacks, coaches, TV, schedule spots.
+            {creative.length} less obvious ideas:{" "}
+            {config.sport === "nba"
+              ? "crew chiefs, national TV, overtime fatigue, tanking and resting stars."
+              : "referees, cold and heat, quarterback changes, new coaches, overtime, look-ahead spots and altitude."}
             Referee tendencies use only earlier seasons, so nothing peeks at the answer. Result: {summary(creative)}.
           </p>
           {grid(creative)}
