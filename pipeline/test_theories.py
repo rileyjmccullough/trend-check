@@ -82,6 +82,51 @@ THEORIES = [
          rule=lambda t: t.spread.between(-8.5, -7.5) | t.spread.between(1.5, 2.5)),
 ]
 
+# ---------------------------------------------------------------------------
+# "Get creative" theories: referees, weather, quarterbacks, coaches, schedule.
+# Each uses only what was known before kickoff (referee tendencies come from
+# EARLIER seasons only).
+# ---------------------------------------------------------------------------
+CREATIVE = [
+    dict(id="ref_overs", name="Over-leaning referees", market="ou", side="over",
+         bet="Bet the over when the referee's games went over 55%+ in earlier seasons (50+ games)",
+         rule=lambda t: t.ref_over_rate >= 0.55),
+    dict(id="ref_unders", name="Under-leaning referees", market="ou", side="under",
+         bet="Bet the under when the referee's games went over 45% or less in earlier seasons",
+         rule=lambda t: t.ref_over_rate <= 0.45),
+    dict(id="soft_in_cold", name="Dome & warm-weather teams in the cold", market="ats", side="against",
+         bet="Bet against dome or warm-weather teams on the road outdoors at 35°F or colder",
+         rule=lambda t: t.climate.isin(["dome", "warm"]) & (t.site == "A") & (t.roof == "outdoors") & (t.temp <= 35)),
+    dict(id="cold_in_heat", name="Cold-weather teams in the heat", market="ats", side="against",
+         bet="Bet against cold-weather road teams when it's 85°F or hotter",
+         rule=lambda t: (t.climate == "cold") & (t.site == "A") & (t.temp >= 85)),
+    dict(id="qb_change", name="New starting QB", market="ats", side="against",
+         bet="Bet against teams starting a different QB than last game",
+         rule=lambda t: t.qb_change),
+    dict(id="new_coach_early", name="First-year coaches early", market="ats", side="against",
+         bet="Bet against first-year head coaches in weeks 1-4",
+         rule=lambda t: t.new_coach & (t.week <= 4) & ~t.is_playoff),
+    dict(id="after_ot", name="After an overtime game", market="ats", side="against",
+         bet="Bet against teams whose last game went to overtime",
+         rule=lambda t: t.prev_ot),
+    dict(id="bad_teams_late", name="Bad teams late in the season", market="ats", side="on",
+         bet="Bet on teams with a sub-.400 record in weeks 13+ (the public avoids them)",
+         rule=lambda t: (t.win_pct < 0.4) & (t.week >= 13) & ~t.is_playoff),
+    dict(id="lookahead", name="Look-ahead spot", market="ats", side="against",
+         bet="Bet against favorites of 3+ whose next game is a division game",
+         rule=lambda t: (t.spread <= -3) & t.next_div & ~t.div_game & ~t.is_playoff),
+    dict(id="west_at_night", name="West Coast teams at night", market="ats", side="on",
+         bet="Bet on Pacific teams in night games against Eastern teams (body-clock edge)",
+         rule=lambda t: (t.team_tz == "PT") & (t.opp_tz == "ET") & t.primetime),
+    dict(id="denver_altitude", name="Road teams at Denver", market="ats", side="against",
+         bet="Bet against road teams playing at Denver's altitude",
+         rule=lambda t: t.at_altitude),
+]
+for theory in THEORIES:
+    theory.setdefault("group", "popular")
+for theory in CREATIVE:
+    theory["group"] = "creative"
+
 
 # Plain-English caveats from the deep dives (pipeline/deep_dives.py).
 # The verdict follows the same rules for every theory; these explain the fine print.
@@ -101,6 +146,21 @@ CAVEATS = {
     "revenge": (
         "Went from 53.4% (1999-2015) to 50.9% afterward - the classic pattern of a "
         "trend that fades once you look at new seasons."
+    ),
+    "soft_in_cold": (
+        "One of the better creative ideas: 56% at 35°F and 54.5% over 492 games at 45°F, above "
+        "break-even in both eras. But part of it is general - ALL road teams cover a bit less in "
+        "the cold (cold-weather road teams: 52.2% against). Dome/warm teams add about 4 points on "
+        "top. Small samples; the dome vs warm-city split flips between eras. A maybe, not proven."
+    ),
+    "west_at_night": (
+        "There's a real theory behind it (night games happen earlier on a West Coast body clock), "
+        "and the same matchups at 1 p.m. ET show nothing (50.9%), which fits. But it's only 129 "
+        "games and it faded from 60.0% to 52.7%."
+    ),
+    "ref_overs": (
+        "Referees don't predict totals: refs whose games went over 55%+ before went 50.7% "
+        "afterward. Their past over rates are about what random luck spreads out over 50+ games."
     ),
     "div_dogs": (
         "The p-value is under 0.05, but 52.1% still loses money: you need 52.4% "
@@ -172,9 +232,9 @@ def main() -> None:
     t = load_played()
     seasons = f"{DISCOVERY_LAST_SEASON + 1}-{int(t.season.max())}"
     results = []
-    for theory in THEORIES:
+    for theory in THEORIES + CREATIVE:
         r = evaluate(t, theory)
-        results.append({k: theory[k] for k in ("id", "name", "market", "side", "bet")}
+        results.append({k: theory[k] for k in ("id", "name", "market", "side", "bet", "group")}
                        | r | {"caveat": CAVEATS.get(theory["id"])})
 
     # Rank best to worst: verdict tier first, then overall ROI.
@@ -190,13 +250,13 @@ def main() -> None:
         f"Teaser legs need {TEASER_LEG_BREAK_EVEN:.1%} (2-team, -120). "
         "Games where both teams fit a theory are skipped.",
         "",
-        "| # | Theory | Record | Win % | ROI | 95% CI | p-value | Discovery | Test | Verdict |",
-        "|---|---|---|---|---|---|---|---|---|---|",
+        "| # | Theory | Group | Record | Win % | ROI | 95% CI | p-value | Discovery | Test | Verdict |",
+        "|---|---|---|---|---|---|---|---|---|---|---|",
     ]
     for i, r in enumerate(results, 1):
         o, d, te = r["overall"], r["discovery"], r["test"]
         md.append(
-            f"| {i} | {r['name']} | {fmt_rec(o)} | {o['win_pct']:.1%} | {o['roi']:+.1%} | "
+            f"| {i} | {r['name']} | {r['group']} | {fmt_rec(o)} | {o['win_pct']:.1%} | {o['roi']:+.1%} | "
             f"{o['ci_low']:.1%}-{o['ci_high']:.1%} | {o['p_value']:.3f} | "
             f"{fmt_rec(d)} ({d['win_pct']:.1%}) | {fmt_rec(te)} ({te['win_pct']:.1%}) | "
             f"**{r['verdict'].upper()}** |"
@@ -205,7 +265,7 @@ def main() -> None:
     md += [f"- **{r['name']}**: {r['bet']}" for r in results]
     md += ["", "Caveats:", ""]
     md += [f"- **{r['name']}**: {r['caveat']}" for r in results if r["caveat"]]
-    md += ["", "Note: with 14 theories tested, about 1 could look 'significant' by luck alone."]
+    md += ["", f"Note: with {len(results)} theories tested, 1-2 could look 'significant' by luck alone."]
     report = "\n".join(md)
     print(report)
     (DATA_DIR / "theories_report.md").write_text(report, encoding="utf-8")

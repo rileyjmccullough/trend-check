@@ -26,6 +26,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from creative import ref_prior_rates, surface_kind, win_pct_before
+
 # ---------------------------------------------------------------------------
 # Settings
 # ---------------------------------------------------------------------------
@@ -87,6 +89,8 @@ def clean_games(raw: pd.DataFrame) -> pd.DataFrame:
         "away_team", "home_team", "away_score", "home_score", "location",
         "result", "total", "spread_line", "total_line",
         "away_rest", "home_rest", "div_game", "roof", "temp", "wind",
+        # "creative" columns
+        "referee", "surface", "overtime", "away_qb_id", "home_qb_id", "away_coach", "home_coach",
     ]
     g = raw.loc[raw["season"] >= FIRST_SEASON, cols].copy()
 
@@ -144,6 +148,14 @@ def team_side(g: pd.DataFrame, me: str) -> pd.DataFrame:
         "home_team": g["home_team"],
         "neutral": g["neutral"],
         "played": g["played"],
+        # creative columns
+        "referee": g["referee"],
+        "surface": surface_kind(g["surface"]),
+        "overtime": g["overtime"],
+        "qb": g[f"{me}_qb_id"],
+        "coach": g[f"{me}_coach"],
+        "ref_over_rate": g["ref_over_rate"],
+        "ref_prior_n": g["ref_prior_n"],
     })
 
 
@@ -186,6 +198,13 @@ def kick_slot(row_time: str | float, weekday: str) -> str | None:
 
 
 def build_team_games(g: pd.DataFrame) -> pd.DataFrame:
+    # Referee's over rate in EARLIER seasons only (game level, before the split).
+    g = g.copy()
+    g["ou_game"] = np.sign(g["total"] - g["total_line"])
+    rates = ref_prior_rates(g, "referee", "ou_game")
+    g["ref_over_rate"] = rates["ref_prior_rate"]
+    g["ref_prior_n"] = rates["ref_prior_n"]
+
     t = pd.concat([team_side(g, "home"), team_side(g, "away")], ignore_index=True)
 
     # --- results ------------------------------------------------------------
@@ -239,8 +258,57 @@ def build_team_games(g: pd.DataFrame) -> pd.DataFrame:
     t["prev_meeting_margin"] = by_opp["margin"].shift(1)
     t["lost_prev_meeting"] = t["prev_meeting_margin"] < 0
 
+    t = add_creative_features(t)
     t["period"] = np.where(t["season"] <= DISCOVERY_LAST_SEASON, "discovery", "test")
     return t.sort_values(["season", "date", "game_id", "site"]).reset_index(drop=True)
+
+
+# Warm-weather home cities (outdoor or not). Dome teams are detected from the data.
+WARM_TEAMS = {"MIA", "TB", "JAX", "SD", "LAC", "LA", "ARI", "OAK", "LV"}
+
+
+def add_creative_features(t: pd.DataFrame) -> pd.DataFrame:
+    """
+    The 'get creative' features. Each one uses only what was known before kickoff.
+      qb_change       - starting QB differs from the team's previous game (same season)
+      opp_qb_change   - same, for the opponent
+      new_coach       - head coach is in his first season with this franchise
+      prev_ot         - the team's previous game went to overtime
+      win_pct         - team's win % entering the game (this season)
+      next_div / next_prime - the team's NEXT game is a division / night game (look-ahead spot)
+      climate         - 'dome' (plays home games indoors), 'warm' (warm-weather city) or 'cold'
+      at_altitude     - road game at Denver
+      opp_tz          - the opponent's home time zone
+    """
+    t = t.sort_values(["team", "season", "date", "game_id"]).reset_index(drop=True)
+    by = t.groupby(["team", "season"], sort=False)
+
+    t["qb_change"] = (t["qb"] != by["qb"].shift(1)) & by["qb"].shift(1).notna() & t["qb"].notna()
+    t["prev_ot"] = by["overtime"].shift(1) == 1
+    t["win_pct"] = win_pct_before(t, ["team", "season"])
+    t["games_before"] = by.cumcount()
+    t["next_div"] = by["div_game"].shift(-1).astype("boolean").fillna(False).astype(bool)
+    t["next_prime"] = by["primetime"].shift(-1).astype("boolean").fillna(False).astype(bool)
+
+    # New coach: this season's coach is different from the franchise's coach at
+    # the end of last season (relocated teams count as the same franchise).
+    last_coach = (t[~t["is_playoff"]].groupby(["franchise", "season"])["coach"].last()
+                  .groupby(level=0).shift(1).rename("coach_last_season").reset_index())
+    t = t.merge(last_coach, on=["franchise", "season"], how="left")
+    t["new_coach"] = t["coach_last_season"].notna() & (t["coach"] != t["coach_last_season"])
+
+    # Climate: a 'dome' team plays most home games under a roof that season.
+    home = t[t["site"] == "H"]
+    dome_share = home.assign(indoor=home["roof"].isin(["dome", "closed"])).groupby(["team", "season"])["indoor"].mean()
+    t = t.merge(dome_share.rename("dome_share").reset_index(), on=["team", "season"], how="left")
+    t["climate"] = np.where(t["dome_share"] > 0.5, "dome", np.where(t["team"].isin(WARM_TEAMS), "warm", "cold"))
+
+    t["at_altitude"] = (t["site"] == "A") & (t["home_team"] == "DEN")
+    # Opponent's QB change and time zone come from the opponent's row.
+    opp = t[["game_id", "team", "qb_change", "team_tz"]].rename(
+        columns={"team": "opp", "qb_change": "opp_qb_change", "team_tz": "opp_tz"})
+    t = t.merge(opp, on=["game_id", "opp"], how="left")
+    return t.drop(columns=["coach_last_season", "dome_share"])
 
 
 # ---------------------------------------------------------------------------
@@ -256,6 +324,10 @@ JSON_COLS = {
     "wnd": "wind", "tz": "team_tz", "tzs": "tz_shift", "ks": "kick_slot",
     "pm": "prev_margin", "pwl": "prev_win_loss", "pats": "prev_ats",
     "stk": "ats_streak", "met": "met_before", "pmm": "prev_meeting_margin",
+    # creative features
+    "rof": "ref_over_rate", "surf": "surface", "qbc": "qb_change", "oqbc": "opp_qb_change",
+    "nc": "new_coach", "pot": "prev_ot", "wp": "win_pct", "gb": "games_before",
+    "nd": "next_div", "np": "next_prime", "clim": "climate", "alt": "at_altitude", "otz": "opp_tz",
 }
 
 
@@ -268,7 +340,8 @@ def to_json_value(v):
     if isinstance(v, (np.integer,)):
         return int(v)
     if isinstance(v, (float, np.floating)):
-        return int(v) if float(v).is_integer() else round(float(v), 1)
+        # 3 decimals: enough for spreads (x.5) AND for rates like a 0.385 win %
+        return int(v) if float(v).is_integer() else round(float(v), 3)
     return v
 
 

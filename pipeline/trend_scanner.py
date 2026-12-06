@@ -132,6 +132,36 @@ FAMILIES = {
         "total 40.5-46.5": lambda t: t.total_line.between(40.5, 46.5),
         "total 47+": lambda t: t.total_line >= 47,
     },
+    # ---- creative filters --------------------------------------------------
+    "referee": {
+        "over-leaning referee": lambda t: t.ref_over_rate >= 0.55,
+        "under-leaning referee": lambda t: t.ref_over_rate <= 0.45,
+    },
+    "quarterback": {
+        "new starting QB": lambda t: t.qb_change,
+        "opponent has new QB": lambda t: t.opp_qb_change,
+    },
+    "coach_ot": {
+        "first-year coach": lambda t: t.new_coach,
+        "after overtime game": lambda t: t.prev_ot,
+    },
+    "record": {
+        "winning record": lambda t: (t.win_pct > 0.5) & (t.games_before >= 4),
+        "losing record": lambda t: (t.win_pct < 0.5) & (t.games_before >= 4),
+    },
+    "next_game": {
+        "next game is division": lambda t: t.next_div,
+        "next game is at night": lambda t: t.next_prime,
+    },
+    "climate": {
+        "dome team": lambda t: t.climate == "dome",
+        "warm-weather team": lambda t: t.climate == "warm",
+        "cold-weather team": lambda t: t.climate == "cold",
+    },
+    "surface": {
+        "grass field": lambda t: t.surface == "grass",
+        "turf field": lambda t: t.surface == "turf",
+    },
 }
 
 

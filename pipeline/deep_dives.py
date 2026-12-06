@@ -123,6 +123,43 @@ def main() -> None:
         say(f"- {label}: {len(amazing)} looked amazing, {held:.0%} profitable afterward "
             f"(vs {base:.0%} of all trends in this group); avg test win% {amazing.tPct.mean():.1%}")
 
+    # ------------------------------------------------------------------ 6
+    say()
+    say("## 6. Creative: dome & warm-weather teams in the cold")
+    say()
+    mirror = t.mirror.to_numpy()
+
+    def fade(label, m):
+        m = m.fillna(False).to_numpy(dtype=bool)
+        g = t[m & ~m[mirror]]
+        d, te = g[g.season <= DISCOVERY_LAST_SEASON], g[g.season > DISCOVERY_LAST_SEASON]
+        say(f"- Bet against {label}: all {rec(-g.ats)}; discovery {rec(-d.ats)}; test {rec(-te.ats)}")
+
+    road_cold = (t.site == "A") & (t.roof == "outdoors")
+    soft = t.climate.isin(["dome", "warm"])
+    for temp in (25, 35, 45):
+        fade(f"dome/warm road teams at {temp}°F or colder", soft & road_cold & (t.temp <= temp))
+    fade("DOME road teams at 35°F or colder", (t.climate == "dome") & road_cold & (t.temp <= 35))
+    fade("WARM-city road teams at 35°F or colder", (t.climate == "warm") & road_cold & (t.temp <= 35))
+    fade("CONTROL: cold-weather road teams at 35°F or colder", (t.climate == "cold") & road_cold & (t.temp <= 35))
+    fade("CONTROL: ALL road teams at 35°F or colder", road_cold & (t.temp <= 35))
+
+    say()
+    say("## 7. Creative: West Coast teams at night")
+    say()
+    on = lambda label, m: fade(label, m)  # noqa: E731
+    g_all = (t.team_tz == "PT") & (t.opp_tz == "ET") & t.primetime
+    m = g_all.fillna(False).to_numpy(dtype=bool)
+    g = t[m & ~m[mirror]]
+    say(f"- Bet ON Pacific teams at night vs Eastern teams: {rec(g.ats)}")
+    for site, label in (("H", "at home"), ("A", "on the road")):
+        mm = (g_all & (t.site == site)).fillna(False).to_numpy(dtype=bool)
+        gg = t[mm & ~mm[mirror]]
+        say(f"  - {label}: {rec(gg.ats)}")
+    mm = ((t.team_tz == "PT") & (t.opp_tz == "ET") & (t.kick_slot == "early")).fillna(False).to_numpy(dtype=bool)
+    gg = t[mm & ~mm[mirror]]
+    say(f"- Same matchup in EARLY games (body clock works against them): bet on {rec(gg.ats)}")
+
     (DATA_DIR / "deep_dives.md").write_text("\n".join(out), encoding="utf-8")
 
 

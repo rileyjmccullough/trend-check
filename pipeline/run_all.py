@@ -23,6 +23,7 @@ NFL_STEPS = [
 ]
 NBA_STEPS = [
     "nba/fetch_espn.py",   # download new NBA games + lines from ESPN
+    "nba/fetch_details.py",  # referees, national TV, overtime for new games
     "nba/build_nba.py",    # build NBA features
     "nba/verify_nba.py",   # NBA sanity checks
     "nba/analyze_nba.py",  # NBA theories + scanner
