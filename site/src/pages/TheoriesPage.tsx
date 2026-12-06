@@ -94,24 +94,48 @@ export function TheoriesPage({ config, meta, theories, focus }: {
     if (focus) document.getElementById(`theory-${focus}`)?.scrollIntoView({ block: "start" });
   }, [focus]);
 
-  const counts = { real: 0, maybe: 0, noise: 0 };
-  theories.forEach((t) => counts[VERDICT[t.verdict]]++);
+  const summary = (list: Theory[]) => {
+    const c = { real: 0, maybe: 0, noise: 0 };
+    list.forEach((t) => c[VERDICT[t.verdict]]++);
+    return `${c.real} real, ${c.maybe} maybe, ${c.noise} noise`;
+  };
+  const popular = theories.filter((t) => (t.group ?? "popular") === "popular");
+  const creative = theories.filter((t) => t.group === "creative");
+
+  const grid = (list: Theory[]) => (
+    <div className="grid gap-4 md:grid-cols-2">
+      {list.map((t, i) => (
+        <TheoryCard key={t.id} t={t} rank={i + 1} eras={eras} config={config} focused={t.id === focus} />
+      ))}
+    </div>
+  );
+
   return (
     <div className="grid gap-4">
       <div>
-        <h1 className="text-2xl font-bold">{config.label} Popular Theories</h1>
+        <h1 className="text-2xl font-bold">{config.label} Theories</h1>
         <p className="mt-1 max-w-2xl text-sm leading-relaxed text-ink-2">
-          {theories.length} {config.label} betting theories you hear all the time, tested on every game since{" "}
-          {config.seasonLabel(meta.first_season)}. Each was checked on {eras.disc} and again on {eras.test}. A real
-          edge has to win in both, and beat the 52.4% you need at -110. Result: {counts.real} real, {counts.maybe}{" "}
-          maybe, {counts.noise} noise.
+          Every theory was tested on all games since {config.seasonLabel(meta.first_season)}: first on {eras.disc},
+          then again on {eras.test}. A real edge has to win in both, and beat the 52.4% you need at -110.
         </p>
       </div>
-      <div className="grid gap-4 md:grid-cols-2">
-        {theories.map((t, i) => (
-          <TheoryCard key={t.id} t={t} rank={i + 1} eras={eras} config={config} focused={t.id === focus} />
-        ))}
-      </div>
+
+      <h2 className="mt-2 text-xl font-bold">Popular theories</h2>
+      <p className="-mt-2 text-sm text-ink-2">
+        {popular.length} you hear all the time. Result: {summary(popular)}.
+      </p>
+      {grid(popular)}
+
+      {creative.length > 0 && (
+        <>
+          <h2 className="mt-6 text-xl font-bold">Creative theories</h2>
+          <p className="-mt-2 max-w-2xl text-sm text-ink-2">
+            {creative.length} less obvious ideas: referees, weather, quarterbacks, coaches, TV, schedule spots.
+            Referee tendencies use only earlier seasons, so nothing peeks at the answer. Result: {summary(creative)}.
+          </p>
+          {grid(creative)}
+        </>
+      )}
     </div>
   );
 }
