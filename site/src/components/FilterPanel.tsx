@@ -254,7 +254,82 @@ export function FilterPanel({ f, setF, firstSeason, lastSeason }: Props) {
         </p>
       </Section>
 
-      <Section title="More" active={countActive(f, ["tlMin", "tlMax", "tz", "travel"])}>
+      <Section
+        title="Refs, QBs & more"
+        active={countActive(f, ["ref", "qb", "oppQb", "newCoach", "prevOt", "record", "nextGame", "climate", "alt", "surface"])}
+      >
+        <Select
+          label="Referee tendency (earlier seasons)"
+          value={f.ref}
+          options={[
+            { value: "any", label: "Any" },
+            { value: "over", label: "Over-leaning (55%+ overs)" },
+            { value: "under", label: "Under-leaning (45% or less)" },
+          ]}
+          onChange={(v) => set("ref", v as Filters["ref"])}
+        />
+        <div className="grid grid-cols-2 gap-3">
+          <Segmented label="New starting QB" value={f.qb} options={[...TRI]} onChange={(v) => set("qb", v)} />
+          <Segmented label="Opponent new QB" value={f.oppQb} options={[...TRI]} onChange={(v) => set("oppQb", v)} />
+        </div>
+        <div className="grid grid-cols-2 gap-3">
+          <Segmented label="First-year coach" value={f.newCoach} options={[...TRI]} onChange={(v) => set("newCoach", v)} />
+          <Segmented label="After overtime" value={f.prevOt} options={[...TRI]} onChange={(v) => set("prevOt", v)} />
+        </div>
+        <div className="grid grid-cols-2 gap-3">
+          <Select
+            label="Team record"
+            value={f.record}
+            options={[
+              { value: "any", label: "Any" },
+              { value: "winning", label: "Winning" },
+              { value: "losing", label: "Losing" },
+              { value: "bad", label: "Under .400" },
+            ]}
+            onChange={(v) => set("record", v as Filters["record"])}
+          />
+          <Select
+            label="Next game (look-ahead)"
+            value={f.nextGame}
+            options={[
+              { value: "any", label: "Any" },
+              { value: "div", label: "Division game" },
+              { value: "prime", label: "Night game" },
+            ]}
+            onChange={(v) => set("nextGame", v as Filters["nextGame"])}
+          />
+        </div>
+        <div className="grid grid-cols-2 gap-3">
+          <Select
+            label="Team type"
+            value={f.climate}
+            options={[
+              { value: "any", label: "Any" },
+              { value: "dome", label: "Dome team" },
+              { value: "warm", label: "Warm-weather" },
+              { value: "soft", label: "Dome or warm" },
+              { value: "cold", label: "Cold-weather" },
+            ]}
+            onChange={(v) => set("climate", v as Filters["climate"])}
+          />
+          <Select
+            label="Field"
+            value={f.surface}
+            options={[
+              { value: "any", label: "Any" },
+              { value: "grass", label: "Grass" },
+              { value: "turf", label: "Turf" },
+            ]}
+            onChange={(v) => set("surface", v as Filters["surface"])}
+          />
+        </div>
+        <Segmented label="Road game at Denver (altitude)" value={f.alt} options={[...TRI]} onChange={(v) => set("alt", v)} />
+        <p className="text-xs text-muted">
+          Referee tendencies use only earlier seasons (50+ games), so they're what you'd have known before kickoff.
+        </p>
+      </Section>
+
+      <Section title="More" active={countActive(f, ["tlMin", "tlMax", "tz", "oppTz", "travel"])}>
         <RangeInput
           label="Game total (points)"
           min={f.tlMin}
@@ -273,6 +348,18 @@ export function FilterPanel({ f, setF, firstSeason, lastSeason }: Props) {
             { value: "PT", label: "Pacific (West Coast)" },
           ]}
           onChange={(v) => set("tz", v as Filters["tz"])}
+        />
+        <Select
+          label="Opponent's home time zone"
+          value={f.oppTz}
+          options={[
+            { value: "any", label: "Any" },
+            { value: "ET", label: "Eastern" },
+            { value: "CT", label: "Central" },
+            { value: "MT", label: "Mountain" },
+            { value: "PT", label: "Pacific (West Coast)" },
+          ]}
+          onChange={(v) => set("oppTz", v as Filters["oppTz"])}
         />
         <Select
           label="Body clock vs game time"

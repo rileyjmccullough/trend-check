@@ -287,6 +287,52 @@ export function NbaFilterPanel({ f, setF, firstSeason, lastSeason }: Props) {
         />
       </Section>
 
+      <Section title="Refs, TV & more" active={countActive(f, ["ref", "refSide", "ntv", "prevOt", "record", "gamesLeftMax"])}>
+        <Select
+          label="Crew chief: totals (earlier seasons)"
+          value={f.ref}
+          options={[
+            { value: "any", label: "Any" },
+            { value: "over", label: "Over-leaning (55%+ overs)" },
+            { value: "under", label: "Under-leaning (45% or less)" },
+          ]}
+          onChange={(v) => set("ref", v as NbaFilters["ref"])}
+        />
+        <Segmented label="Crew chief has favored this side (home/road)" value={f.refSide} options={[...TRI]} onChange={(v) => set("refSide", v)} />
+        <div className="grid grid-cols-2 gap-3">
+          <Segmented label="National TV" value={f.ntv} options={[...TRI]} onChange={(v) => set("ntv", v)} />
+          <Segmented label="After overtime" value={f.prevOt} options={[...TRI]} onChange={(v) => set("prevOt", v)} />
+        </div>
+        <div className="grid grid-cols-2 gap-3">
+          <Select
+            label="Team record"
+            value={f.record}
+            options={[
+              { value: "any", label: "Any" },
+              { value: "winning", label: "Winning" },
+              { value: "losing", label: "Losing" },
+              { value: "good", label: ".600 or better" },
+              { value: "bad", label: "Under .350" },
+            ]}
+            onChange={(v) => set("record", v as NbaFilters["record"])}
+          />
+          <Select
+            label="Games left (reg. season)"
+            value={String(f.gamesLeftMax ?? "")}
+            options={[
+              { value: "", label: "Any" },
+              { value: "1", label: "Last 2 games" },
+              { value: "4", label: "Last 5 games" },
+              { value: "9", label: "Last 10 games" },
+            ]}
+            onChange={(v) => set("gamesLeftMax", num(v))}
+          />
+        </div>
+        <p className="text-xs text-muted">
+          Crew-chief tendencies use only earlier seasons (100+ games). "Games left" works for finished seasons only.
+        </p>
+      </Section>
+
       <Section title="More" active={countActive(f, ["tlMin", "tlMax"])}>
         <RangeInput label="Game total (points)" min={f.tlMin} max={f.tlMax} placeholder={["180", "260"]}
           onChange={(a, b) => setF({ ...f, tlMin: a, tlMax: b })} />
