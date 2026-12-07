@@ -18442,14 +18442,14 @@ event_id,officials,crew_chief,national_tv,networks,overtime,final
 401910089,Jacyn Goble;Phenizee Ransom;Mousa Dagher,Jacyn Goble,0,KUNP 16;BlazerVision;KJZZ-TV;Jazz+,0,
 401937079,,,1,Prime Video,,0
 401937080,,,1,Prime Video,,0
-401937096,Nick Buchert;Brian Forte;Dannica Baroody,Nick Buchert,0,Arizona's Family 3TV;Suns Live,,0
-401937097,Scott Foster;Eric Dalen;Intae Hwang,Scott Foster,0,KJZZ-TV;Jazz+;MyMi;Bucks App,,0
-401937098,,,0,DAZN CLE,,0
-401937099,,,0,MNMT,,0
-401937100,,,0,DAZN MIN;ClipperVision,,0
-401937101,,,0,KSBI;Thunder App;Spectrum Sports Net;Spectrum Sports Net +,,0
-401937102,,,0,,,0
-401937103,,,1,NBCSN;DAZN IND,,0
-401937104,,,0,,,0
+401937096,Brian Forte;Nick Buchert;Dannica Baroody,Brian Forte,0,Arizona's Family 3TV;Suns Live,0,1
+401937097,Eric Dalen;Scott Foster;Intae Hwang,Eric Dalen,0,KJZZ-TV;Jazz+;MyMi;Bucks App,0,1
+401937098,Kevin Cutler;Tre Maddox;Simone Jelks,Kevin Cutler,0,DAZN CLE,0,1
+401937099,Ray Acosta;Suyash Mehta;Ashley Moyer-Gleich,Ray Acosta,0,MNMT,0,1
+401937100,Jason Goldenberg;Matt Myers;Justin Van Duyne,Jason Goldenberg,0,DAZN MIN;ClipperVision,0,1
+401937101,Tyler Ford;John Conley;Mousa Dagher,Tyler Ford,0,KSBI;Thunder App;Spectrum Sports Net;Spectrum Sports Net +,0,1
+401937102,Courtney Kirkland;Eric Lewis;Jenna Reneau,Courtney Kirkland,0,,0,1
+401937103,,,1,NBCSN;Peacock;DAZN IND,,0
+401937104,,,0,NBA League Pass,,0
 401937105,,,0,DAZN (YES),,0
 401937106,,,0,GCSEN;Pelicans.com,,0
