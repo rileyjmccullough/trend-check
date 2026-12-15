@@ -18455,17 +18455,17 @@ event_id,officials,crew_chief,national_tv,networks,overtime,final
 401910101,Dedric Taylor;Justin Van Duyne;Nate Green,Dedric Taylor,0,,0,1
 401910102,Eric Lewis;John Goble;Che Flores,Eric Lewis,0,DAZN SAS;ClipperVision,1,1
 401910103,Bill Kennedy;Zach Zarba;J.T. Orr,Bill Kennedy,0,GCSEN;Pelicans.com,0,1
-401910104,,,0,,,0
-401910105,,,0,DAZN (YES),,0
-401910106,,,1,NBCSN,,0
-401910107,,,0,MNMT,,0
-401910108,,,0,,,0
-401910109,,,0,KFAA-TV;MavsTV;MyMi;Bucks App,,0
-401910110,,,0,DAZN MEM,,0
-401910111,,,0,,,0
-401910112,,,0,Suns Live;Arizona's Family 3TV,,0
-401910113,,,0,KJZZ-TV;Jazz+;DAZN MIN,,0
-401910114,,,1,NBA TV;Spectrum Sports Net;Spectrum Sports Net +;GCSEN;Pelicans.com,,0
+401910104,Tony Brothers;Andy Nagy;John Conley,Tony Brothers,0,,0,1
+401910105,Justin Van Duyne;Robert Hussey;Jenna Reneau,Justin Van Duyne,0,DAZN (YES),0,1
+401910106,Kevin Scott;J.B. DeRosa;Pat O'Connell,Kevin Scott,1,NBCSN,0,1
+401910107,Ed Malloy;Courtney Kirkland;Matt Kallio,Ed Malloy,0,MNMT,0,1
+401910108,Brian Forte;Jason Goldenberg;Evan Scott,Brian Forte,0,,0,1
+401910109,Che Flores;Tre Maddox;Gediminas Petraitis,Che Flores,0,KFAA-TV;MavsTV;MyMi;Bucks App,0,1
+401910110,Josh Tiven;CJ Washington;Natalie Sago,Josh Tiven,0,DAZN MEM,0,1
+401910111,Scott Foster;Aaron Smith;Mousa Dagher,Scott Foster,0,,0,1
+401910112,Rodney Mott;Sean Corbin;Ben Taylor,Rodney Mott,0,Suns Live;Arizona's Family 3TV,0,1
+401910113,Mitchell Ervin;Scott Twardoski;Sha'Rae Mitchell,Mitchell Ervin,0,KJZZ-TV;Jazz+;DAZN MIN,0,1
+401910114,Brett Nansel;Ray Acosta;John Butler,Brett Nansel,1,NBA TV;Spectrum Sports Net;Spectrum Sports Net +;GCSEN;Pelicans.com,0,1
 401910115,,,1,NBC,,0
 401910116,,,1,NBC,,0
 401910117,,,1,ESPN;MNMT,,0
@@ -18481,6 +18481,9 @@ event_id,officials,crew_chief,national_tv,networks,overtime,final
 401910127,,,0,KSBI;Thunder App,,0
 401910128,,,0,MyMi;Bucks App,,0
 401910129,,,1,ESPN;Spectrum Sports Net;Spectrum Sports Net +;DAZN MIN,,0
+401910130,,,0,BlazerVision,,0
+401910131,,,1,NBA TV;KFAA-TV;MavsTV,,0
+401910132,,,0,,,0
 401937079,Marat Kogut;Ben Taylor;Mitchell Ervin,Marat Kogut,1,Prime Video;ERADM,0,1
 401937080,Tony Brothers;J.B. DeRosa;Natalie Sago,Tony Brothers,1,Prime Video;ERADM,0,1
 401937096,Brian Forte;Nick Buchert;Dannica Baroody,Brian Forte,0,Arizona's Family 3TV;Suns Live,0,1
