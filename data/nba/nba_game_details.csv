@@ -18466,8 +18466,8 @@ event_id,officials,crew_chief,national_tv,networks,overtime,final
 401910112,Rodney Mott;Sean Corbin;Ben Taylor,Rodney Mott,0,Suns Live;Arizona's Family 3TV,0,1
 401910113,Mitchell Ervin;Scott Twardoski;Sha'Rae Mitchell,Mitchell Ervin,0,KJZZ-TV;Jazz+;DAZN MIN,0,1
 401910114,Brett Nansel;Ray Acosta;John Butler,Brett Nansel,1,NBA TV;Spectrum Sports Net;Spectrum Sports Net +;GCSEN;Pelicans.com,0,1
-401910115,,,1,NBC,,0
-401910116,,,1,NBC,,0
+401910115,Sean Wright;Jacyn Goble;Tyler Ricks,Sean Wright,1,NBC,0,1
+401910116,Zach Zarba;J.T. Orr;Karl Lane,Zach Zarba,1,NBC,0,1
 401910117,,,1,ESPN;MNMT,,0
 401910118,,,0,ClipperVision,,0
 401910119,,,0,Suns Live;Arizona's Family 3TV,,0
@@ -18484,6 +18484,18 @@ event_id,officials,crew_chief,national_tv,networks,overtime,final
 401910130,,,0,BlazerVision,,0
 401910131,,,1,NBA TV;KFAA-TV;MavsTV,,0
 401910132,,,0,,,0
+401910133,,,0,KSBI;Thunder App,,0
+401910134,,,0,ClipperVision,,0
+401910135,,,0,MNMT,,0
+401910136,,,0,KJZZ-TV;Jazz+,,0
+401910137,,,0,DAZN (YES),,0
+401910138,,,0,,,0
+401910139,,,1,Prime Video,,0
+401910140,,,0,DAZN MEM,,0
+401910141,,,0,Suns Live;MyMi;Bucks App;Arizona's Family 3TV,,0
+401910142,,,0,Spectrum Sports Net;Spectrum Sports Net +,,0
+401910143,,,0,GCSEN;Pelicans.com,,0
+401910144,,,0,DAZN SAS,,0
 401937079,Marat Kogut;Ben Taylor;Mitchell Ervin,Marat Kogut,1,Prime Video;ERADM,0,1
 401937080,Tony Brothers;J.B. DeRosa;Natalie Sago,Tony Brothers,1,Prime Video;ERADM,0,1
 401937096,Brian Forte;Nick Buchert;Dannica Baroody,Brian Forte,0,Arizona's Family 3TV;Suns Live,0,1
