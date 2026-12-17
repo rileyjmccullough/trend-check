@@ -18468,19 +18468,19 @@ event_id,officials,crew_chief,national_tv,networks,overtime,final
 401910114,Brett Nansel;Ray Acosta;John Butler,Brett Nansel,1,NBA TV;Spectrum Sports Net;Spectrum Sports Net +;GCSEN;Pelicans.com,0,1
 401910115,Sean Wright;Jacyn Goble;Tyler Ricks,Sean Wright,1,NBC,0,1
 401910116,Zach Zarba;J.T. Orr;Karl Lane,Zach Zarba,1,NBC,0,1
-401910117,,,1,ESPN;MNMT,,0
-401910118,,,0,ClipperVision,,0
-401910119,,,0,Suns Live;Arizona's Family 3TV,,0
-401910120,,,0,DAZN IND,,0
-401910121,,,0,DAZN CLE,,0
-401910122,,,0,DAZN (YES);KFAA-TV;MavsTV,,0
-401910123,,,0,DAZN SAS,,0
-401910124,,,0,KJZZ-TV;Jazz+,,0
-401910125,,,0,,,0
-401910126,,,0,GCSEN;Pelicans.com,,0
-401910127,,,0,KSBI;Thunder App,,0
-401910128,,,0,MyMi;Bucks App,,0
-401910129,,,1,ESPN;Spectrum Sports Net;Spectrum Sports Net +;DAZN MIN,,0
+401910117,Kevin Cutler;Nick Buchert;Simone Jelks,Kevin Cutler,1,ESPN;MNMT,0,1
+401910118,Courtney Kirkland;Ashley Moyer-Gleich;Matt Kallio,Courtney Kirkland,0,ClipperVision,0,1
+401910119,Ed Malloy;Jacyn Goble;Intae Hwang,Ed Malloy,0,Suns Live;Arizona's Family 3TV,0,1
+401910120,James Capers;Justin Van Duyne;Jonathan Sterling,James Capers,0,DAZN IND,0,1
+401910121,Scott Foster;Natalie Sago;Nate Cearley,Scott Foster,0,DAZN CLE,0,1
+401910122,Dedric Taylor;Tony Brothers;John Conley,Dedric Taylor,0,DAZN (YES);KFAA-TV;MavsTV,0,1
+401910123,Marat Kogut;Kevin Scott;Suyash Mehta,Marat Kogut,0,DAZN SAS,0,1
+401910124,Josh Tiven;Gediminas Petraitis;Kladji Mulla,Josh Tiven,0,KJZZ-TV;Jazz+,0,1
+401910125,Eric Dalen;Mark Lindsay;Pat O'Connell,Eric Dalen,0,,0,1
+401910126,John Goble;Che Flores;Matt Myers,John Goble,0,GCSEN;Pelicans.com,0,1
+401910127,Sean Corbin;Tre Maddox;Scott Twardoski,Sean Corbin,0,KSBI;Thunder App,0,1
+401910128,Bill Kennedy;James Williams;Brent Haskill,Bill Kennedy,0,MyMi;Bucks App,0,1
+401910129,Rodney Mott;Ben Taylor;Mousa Dagher,Rodney Mott,1,ESPN;Spectrum Sports Net;Spectrum Sports Net +;DAZN MIN,0,1
 401910130,,,0,BlazerVision,,0
 401910131,,,1,NBA TV;KFAA-TV;MavsTV,,0
 401910132,,,0,,,0
@@ -18496,6 +18496,10 @@ event_id,officials,crew_chief,national_tv,networks,overtime,final
 401910142,,,0,Spectrum Sports Net;Spectrum Sports Net +,,0
 401910143,,,0,GCSEN;Pelicans.com,,0
 401910144,,,0,DAZN SAS,,0
+401910145,,,0,KUNP 16;BlazerVision,,0
+401910146,,,0,,,0
+401910147,,,0,KFAA-TV;MavsTV,,0
+401910148,,,1,NBA TV;Spectrum Sports Net;Spectrum Sports Net +,,0
 401937079,Marat Kogut;Ben Taylor;Mitchell Ervin,Marat Kogut,1,Prime Video;ERADM,0,1
 401937080,Tony Brothers;J.B. DeRosa;Natalie Sago,Tony Brothers,1,Prime Video;ERADM,0,1
 401937096,Brian Forte;Nick Buchert;Dannica Baroody,Brian Forte,0,Arizona's Family 3TV;Suns Live,0,1
