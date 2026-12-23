@@ -18120,6 +18120,11 @@ event_id,officials,crew_chief,national_tv,networks,overtime,final
 401909094,Zach Zarba;Sean Corbin;Robert Hussey,Zach Zarba,1,ESPN,0,
 401909095,Sean Wright;Brian Forte;Sha'Rae Mitchell,Sean Wright,1,Prime Video,0,
 401909096,Kevin Cutler;Brandon Adair;Ashley Moyer-Gleich,Kevin Cutler,1,Prime Video,0,
+401909097,,,1,ABC;ERADM;ESPN,,0
+401909098,,,1,ABC;ERADM;ESPN,,0
+401909099,,,1,ABC;ESPN,,0
+401909100,,,1,ABC;ESPN,,0
+401909101,,,1,ABC;ESPN,,0
 401909277,James Capers;Sean Corbin;Brandon Schwab,James Capers,0,MNMT;NBA League Pass,0,
 401909278,Pat Fraher;Scott Twardoski;Nate Green,Pat Fraher,0,NBA League Pass,0,
 401909279,Ed Malloy;Marc Davis;Biniam Maru,Ed Malloy,0,NBA League Pass;DAZN (YES),0,
@@ -18520,9 +18525,9 @@ event_id,officials,crew_chief,national_tv,networks,overtime,final
 401910166,Ed Malloy;Brent Barnaky;Intae Hwang,Ed Malloy,0,NBA League Pass;DAZN SAS;MyMi;Bucks App,0,1
 401910167,Derrick Collins;Kevin Cutler;Jason Goldenberg,Derrick Collins,1,NBA TV;Spectrum Sports Net;Spectrum Sports Net +;DAZN IND,0,1
 401910168,Jacyn Goble;Rodney Mott;J.B. DeRosa,Jacyn Goble,0,NBA League Pass;ClipperVision,0,1
-401910169,,,0,NBA League Pass;MNMT,,0
-401910170,,,1,NBC;KSBI;Thunder App,,0
-401910171,,,1,NBC;KFAA-TV;MavsTV,,0
+401910169,Bill Kennedy;CJ Washington;Matt Myers,Bill Kennedy,0,NBA League Pass;MNMT,0,1
+401910170,James Williams;Natalie Sago;Kladji Mulla,James Williams,1,NBC;KSBI;Thunder App,0,1
+401910171,J.T. Orr;J.B. DeRosa;John Butler,J.T. Orr,1,NBC;KFAA-TV;MavsTV,0,1
 401910172,,,0,NBA League Pass,,0
 401910173,,,0,NBA League Pass,,0
 401910174,,,0,NBA League Pass;MNMT,,0
