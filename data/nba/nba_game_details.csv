@@ -18121,10 +18121,10 @@ event_id,officials,crew_chief,national_tv,networks,overtime,final
 401909095,Sean Wright;Brian Forte;Sha'Rae Mitchell,Sean Wright,1,Prime Video,0,
 401909096,Kevin Cutler;Brandon Adair;Ashley Moyer-Gleich,Kevin Cutler,1,Prime Video,0,
 401909097,James Capers;Karl Lane;Sha'Rae Mitchell,James Capers,1,ABC;ERADM;ESPN,0,1
-401909098,Josh Tiven;Marat Kogut;Nate Green,Josh Tiven,1,ABC;ERADM;ESPN,,0
-401909099,Tony Brothers;Natalie Sago;Robert Hussey,Tony Brothers,1,ABC;ESPN,,0
-401909100,,,1,ABC;ESPN,,0
-401909101,,,1,ABC;ESPN,,0
+401909098,Marat Kogut;Josh Tiven;Nate Green,Marat Kogut,1,ABC;ERADM;ESPN,0,1
+401909099,Tony Brothers;Natalie Sago;Robert Hussey,Tony Brothers,1,ABC;ESPN,0,1
+401909100,Marc Davis;Ray Acosta;John Butler,Marc Davis,1,ABC;ESPN,0,1
+401909101,Ed Malloy;Sean Wright;Jason Goldenberg,Ed Malloy,1,ABC;ESPN,0,1
 401909277,James Capers;Sean Corbin;Brandon Schwab,James Capers,0,MNMT;NBA League Pass,0,
 401909278,Pat Fraher;Scott Twardoski;Nate Green,Pat Fraher,0,NBA League Pass,0,
 401909279,Ed Malloy;Marc Davis;Biniam Maru,Ed Malloy,0,NBA League Pass;DAZN (YES),0,
@@ -18563,6 +18563,10 @@ event_id,officials,crew_chief,national_tv,networks,overtime,final
 401910204,,,0,NBA League Pass;DAZN MIN,,0
 401910205,,,0,NBA League Pass;ClipperVision,,0
 401910206,,,1,NBA TV;Spectrum Sports Net;Spectrum Sports Net +;DAZN MEM,,0
+401910207,,,0,NBA League Pass;GCSEN;Pelicans.com,,0
+401910208,,,1,NBC,,0
+401910209,,,0,NBA League Pass;Arizona's Family CBS5;Suns Live;KPHE;KPHO,,0
+401910210,,,1,NBC;DAZN MIN,,0
 401937079,Marat Kogut;Ben Taylor;Mitchell Ervin,Marat Kogut,1,Prime Video;ERADM,0,1
 401937080,Tony Brothers;J.B. DeRosa;Natalie Sago,Tony Brothers,1,Prime Video;ERADM,0,1
 401937096,Brian Forte;Nick Buchert;Dannica Baroody,Brian Forte,0,Arizona's Family 3TV;Suns Live,0,1
