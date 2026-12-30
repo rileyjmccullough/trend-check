@@ -18567,15 +18567,15 @@ event_id,officials,crew_chief,national_tv,networks,overtime,final
 401910208,Karl Lane;Mitchell Ervin;Intae Hwang,Karl Lane,1,NBC,0,1
 401910209,Tyler Ford;John Conley;Ashley Moyer-Gleich,Tyler Ford,0,NBA League Pass;Arizona's Family CBS5;Suns Live;KPHE;KPHO,0,1
 401910210,Nick Buchert;Brandon Adair;Nate Green,Nick Buchert,1,NBC;DAZN MIN,0,1
-401910211,,,0,NBA League Pass,,0
-401910212,,,0,NBA League Pass,,0
-401910213,,,0,NBA League Pass;ClipperVision;DAZN IND,,0
-401910214,,,1,NBC,,0
-401910215,,,0,NBA League Pass;DAZN MEM;DAZN SAS,,0
-401910216,,,0,NBA League Pass;KSBI;Thunder App;MyMi;Bucks App,,0
-401910217,,,0,NBA League Pass;KUNP 16;DAZN (YES);BlazerVision,,0
-401910218,,,0,NBA League Pass,,0
-401910219,,,1,NBC;Spectrum Sports Net;Spectrum Sports Net +,,0
+401910211,Courtney Kirkland;Dedric Taylor;Matt Kallio,Courtney Kirkland,0,NBA League Pass,0,1
+401910212,Eric Dalen;Marc Davis;Biniam Maru,Eric Dalen,0,NBA League Pass,0,1
+401910213,Curtis Blair;Sean Corbin;Evan Scott,Curtis Blair,0,NBA League Pass;ClipperVision;DAZN IND,0,1
+401910214,Sean Wright;Dannica Baroody;Sha'Rae Mitchell,Sean Wright,1,NBC,0,1
+401910215,Derrick Collins;Andy Nagy;J.B. DeRosa,Derrick Collins,0,NBA League Pass;DAZN MEM;DAZN SAS,0,1
+401910216,Kevin Cutler;Matt Myers;Justin Van Duyne,Kevin Cutler,0,NBA League Pass;KSBI;Thunder App;MyMi;Bucks App,0,1
+401910217,Bill Kennedy;Ed Malloy;Jenna Reneau,Bill Kennedy,0,NBA League Pass;KUNP 16;DAZN (YES);BlazerVision,0,1
+401910218,James Williams;Che Flores;Brett Nansel,James Williams,0,NBA League Pass,0,1
+401910219,Brian Forte;Tyler Ford;Jenna Schroeder,Brian Forte,1,NBC;Spectrum Sports Net;Spectrum Sports Net +,0,1
 401910220,,,0,NBA League Pass;GCSEN;Pelicans.com,,0
 401910221,,,1,NBA TV;MNMT,,0
 401910222,,,0,NBA League Pass,,0
@@ -18591,6 +18591,12 @@ event_id,officials,crew_chief,national_tv,networks,overtime,final
 401910232,,,0,NBA League Pass;Spectrum Sports Net;Spectrum Sports Net +;GCSEN;Pelicans.com,,0
 401910233,,,0,NBA League Pass;KSBI;Thunder App,,0
 401910234,,,1,NBA TV;Arizona's Family 3TV;Suns Live,,0
+401910235,,,1,NBA TV;DAZN SAS;MNMT,,0
+401910236,,,0,,,0
+401910237,,,0,NBA League Pass;ClipperVision,,0
+401910238,,,0,NBA League Pass;MyMi;Bucks App,,0
+401910239,,,1,NBA TV;NBA League Pass;KFAA-TV;MavsTV,,0
+401910240,,,0,NBA League Pass;KJZZ-TV;Jazz+,,0
 401937079,Marat Kogut;Ben Taylor;Mitchell Ervin,Marat Kogut,1,Prime Video;ERADM,0,1
 401937080,Tony Brothers;J.B. DeRosa;Natalie Sago,Tony Brothers,1,Prime Video;ERADM,0,1
 401937096,Brian Forte;Nick Buchert;Dannica Baroody,Brian Forte,0,Arizona's Family 3TV;Suns Live,0,1
